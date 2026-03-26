@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Time is Money: Social Media Time Limit",
+  "version": "1.0",
+  "description": "Track time per site and limit social media. View day/week/month in the popup.",
+  "permissions": ["tabs", "storage", "alarms"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Time is Money – View time per site"
+  },
+  "host_permissions": [
+    "<all_urls>",
+    "*://*.x.com/*",
+    "*://*.twitter.com/*",
+    "*://*.instagram.com/*",
+    "*://*.linkedin.com/*",
+    "*://*.youtube.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["youtube-content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

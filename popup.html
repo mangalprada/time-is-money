@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Time is Money – Dashboard</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Time is Money</h1>
+        <p class="subtitle">Where your time goes</p>
+      </header>
+
+      <nav class="view-tabs">
+        <button type="button" class="tab active" data-view="day">Today</button>
+        <button type="button" class="tab" data-view="week">This week</button>
+        <button type="button" class="tab" data-view="month">This month</button>
+      </nav>
+
+      <div class="summary" aria-live="polite">
+        <span class="summary-total" id="totalTime">0h 0m</span>
+        <span class="summary-label" id="summaryLabel">today</span>
+      </div>
+
+      <section class="sites-section">
+        <h2 class="sr-only">Time per site</h2>
+        <ul class="sites-list" id="sitesList"></ul>
+        <p class="empty-state" id="emptyState">No data for this period yet.</p>
+      </section>
+
+      <footer>
+        <p>Data is stored locally and never cleared.</p>
+      </footer>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>
