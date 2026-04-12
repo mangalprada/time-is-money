@@ -69,6 +69,29 @@ function startTrackingTab(tabId, url) {
   activeTabStartTime = Date.now();
 }
 
+// Cooling period: after a site is auto-closed, block it for this duration
+const COOLDOWN_MINUTES = 60;
+const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
+// cooldowns[domain] = timestamp when cooldown expires
+let cooldowns = {};
+
+function isInCooldown(domain) {
+  if (!domain) return false;
+  // Check if any cooldown domain matches
+  for (const [cooledDomain, expiresAt] of Object.entries(cooldowns)) {
+    if (domain.includes(cooledDomain) || cooledDomain.includes(domain)) {
+      if (Date.now() < expiresAt) return true;
+      delete cooldowns[cooledDomain];
+    }
+  }
+  return false;
+}
+
+function addCooldown(domain) {
+  if (!domain) return;
+  cooldowns[domain] = Date.now() + COOLDOWN_MS;
+}
+
 // Social media: track cumulative time and close when limit is reached
 const TIMEOUT_MS = TIMEOUT_MINUTES * 60 * 1000;
 const CHECK_INTERVAL_NAME = 'social-media-check';
@@ -86,6 +109,8 @@ chrome.alarms.onAlarm.addListener((alarm) => {
       total += now - info.startTime;
     }
     if (total >= TIMEOUT_MS) {
+      const domain = getDomain(info.url);
+      addCooldown(domain);
       chrome.tabs.remove(tabId).catch(() => {});
       delete tabTimers[tabId];
     }
@@ -133,6 +158,18 @@ chrome.tabs.onActivated.addListener(async (activeInfo) => {
 // Tab updated (e.g. navigation): record old URL time, track new URL
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   if (changeInfo.status === 'complete' && tab.url) {
+    const domain = getDomain(tab.url);
+    // Enforce cooldown: close immediately if domain is in cooling period
+    if (domain && isInCooldown(domain)) {
+      chrome.tabs.remove(tabId).catch(() => {});
+      delete tabTimers[tabId];
+      if (tabId === activeTabId) {
+        activeTabId = null;
+        activeTabUrl = null;
+        activeTabStartTime = null;
+      }
+      return;
+    }
     if (tabId === activeTabId) {
       if (activeTabUrl !== tab.url) {
         recordActiveTabTime();
@@ -144,7 +181,6 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
         if (tabs[0]?.id === tabId) startTrackingTab(tabId, tab.url);
       });
     }
-    const domain = getDomain(tab.url);
     if (domain && targetDomains.some((t) => domain.includes(t))) {
       startTimer(tabId, tab.url);
     }
