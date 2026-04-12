@@ -70,7 +70,7 @@ function startTrackingTab(tabId, url) {
 }
 
 // Cooling period: after a site is auto-closed, block it for this duration
-const COOLDOWN_MINUTES = 60;
+const COOLDOWN_MINUTES = 120;
 const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
 // cooldowns[domain] = timestamp when cooldown expires
 let cooldowns = {};
